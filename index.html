@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>ルーレット</title>
+<style>
+body {
+  text-align: center;
+  font-family: sans-serif;
+}
+
+#wheel {
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: conic-gradient(
+    #8ee08e 0deg 120deg,
+    #7cd67c 120deg 240deg,
+    #66cc66 240deg 360deg
+  );
+  margin: 50px auto;
+  transition: transform 4s ease-out;
+}
+
+#pointer {
+  width: 0;
+  height: 0;
+  border-left: 15px solid transparent;
+  border-right: 15px solid transparent;
+  border-bottom: 30px solid red;
+  margin: -20px auto;
+}
+
+button {
+  padding: 10px 20px;
+  font-size: 16px;
+  margin: 5px;
+}
+
+/* 右下ボタン */
+#modeBtn {
+  position: fixed;
+  bottom: 10px;
+  right: 10px;
+  font-size: 12px;
+}
+
+/* 左下表示 */
+#status {
+  position: fixed;
+  bottom: 10px;
+  left: 10px;
+  font-size: 12px;
+  opacity: 0.6;
+}
+</style>
+</head>
+<body>
+
+<h2>Webルーレット</h2>
+
+<div id="pointer"></div>
+<div id="wheel"></div>
+
+<button onclick="spin()">開始</button>
+
+<p id="result"></p>
+
+<!-- 右下ボタン -->
+<button id="modeBtn">モード: ランダム</button>
+
+<!-- 左下表示 -->
+<p id="status">ランダム</p>
+
+<script>
+const items = ["あ", "い", "う"];
+
+let deg = 0;
+
+// モード管理
+let mode = "random";
+let forcedIndex = 0;
+
+// モードボタン
+document.getElementById("modeBtn").onclick = () => {
+  if (mode === "random") {
+    mode = "fixed";
+    forcedIndex = (forcedIndex + 1) % items.length;
+  } else {
+    mode = "random";
+  }
+  updateStatus();
+};
+
+// 状態表示
+function updateStatus() {
+  document.getElementById("modeBtn").textContent =
+    "モード: " + (mode === "fixed" ? "固定" : "ランダム");
+
+  document.getElementById("status").textContent =
+    mode === "fixed"
+      ? "固定: " + items[forcedIndex]
+      : "ランダム";
+}
+
+// ルーレット回転
+function spin() {
+  let random;
+
+  if (mode === "fixed") {
+    random = forcedIndex;
+  } else {
+    random = Math.floor(Math.random() * items.length);
+  }
+
+  const perSlice = 360 / items.length;
+  const extra = 360 * 5;
+  const target = (360 - (random * perSlice) - perSlice / 2);
+
+  deg += extra + target;
+
+  const wheel = document.getElementById("wheel");
+  wheel.style.transform = `rotate(${deg}deg)`;
+
+  setTimeout(() => {
+    document.getElementById("result").textContent =
+      "結果: " + items[random];
+  }, 4000);
+}
+
+// 初期表示
+updateStatus();
+</script>
+
+</body>
+</html>
